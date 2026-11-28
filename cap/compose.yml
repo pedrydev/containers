@@ -1,0 +1,47 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  cap:
+    image: tiago2/cap:4
+    container_name: cap
+    ports:
+      - "13000:3000"
+    environment:
+      ADMIN_KEY: 73ca2a8fb0cf171159e87cc562305e9972d0a88055ef9486291e2fce1d54caf8
+      VALKEY_URL: redis://valkey:6379
+    volumes:
+      - cap-data:/usr/src/app/data
+    depends_on:
+      valkey:
+        condition: service_healthy
+    stop_grace_period: 15s
+    logging: *logging
+    restart: unless-stopped
+
+  valkey:
+    image: valkey/valkey:9
+    container_name: cap-valkey
+    command: >
+      valkey-server
+      --appendonly yes
+      --appendfsync everysec
+      --save 60 1
+      --maxmemory-policy noeviction
+      --loglevel warning
+    volumes:
+      - valkey-data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    logging: *logging
+    restart: unless-stopped
+
+volumes:
+  cap-data:
+  valkey-data:
