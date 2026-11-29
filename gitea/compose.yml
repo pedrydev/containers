@@ -1,0 +1,14 @@
+services:
+  server:
+    image: docker.gitea.com/gitea:28.4.0-rootless
+    container_name: gitea
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - ./data:/var/lib/gitea
+      - ./config:/etc/gitea
+      - /etc/timezone:/etc/timezone:ro
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "${WEB_PORT}:3000"
+      - "${SHH_PORT}:2222"
